@@ -242,12 +242,27 @@ function apply() {
       throw Error("Row " + id + " · " + e.message);
     }
   });
+  doseSettings.clear();
   $("dose").innerHTML = options([...new Set(rows.map((r) => r.d))]);
   $("source").textContent = synthetic ? "Synthetic example" : "Local data";
   dirty = false;
   $("editor").open = false;
   points();
   $("source").textContent += synthetic ? "" : " · Run analysis";
+}
+const doseSettings = new Map();
+function rememberSettings() {
+  if (dirty) return;
+  const inputs = [...document.querySelectorAll("#points input,#params input")];
+  doseSettings.set(
+    val("dose"),
+    new Map(
+      inputs.map((el) => [
+        el.id,
+        el.type === "checkbox" ? el.checked : el.value,
+      ]),
+    ),
+  );
 }
 const group = () => rows.filter((r) => r.d === +val("dose"));
 function points() {
@@ -274,9 +289,26 @@ function points() {
         '">',
     )
     .join("");
-  $("params")
-    .querySelectorAll("input")
-    .forEach((e) => (e.value = ""));
+  const saved = doseSettings.get(val("dose"));
+  for (const el of document.querySelectorAll("#points input,#params input")) {
+    const v = saved?.get(el.id);
+    if (el.type === "checkbox") el.checked = Boolean(v);
+    else el.value = v ?? "";
+  }
+  for (const r of group()) $("why" + r.id).hidden = !on("e" + r.id);
+}
+function syncMode() {
+  const lin = !iso && on("lin");
+  if (!iso) $("Q").disabled = !lin || !on("PFO");
+  $("weight").disabled = lin;
+  if (lin) $("weight").selectedIndex = 0;
+  $("params").closest("details").hidden = lin;
+  for (const k of family().slice(2)) $(k).disabled = lin;
+  $("hint").textContent = iso
+    ? "Use independently established equilibrium measurements."
+    : lin
+      ? "Linear PFO requires independent Q above all fitted uptake values. Linear PSO requires positive time and uptake."
+      : "Fit in hours. Later measurements stay visible.";
 }
 function setup(eq) {
   iso = eq;
@@ -302,9 +334,7 @@ function setup(eq) {
   $("hi").value = 48;
   $("lo").disabled = $("hi").disabled = false;
   $("weight").selectedIndex = 0;
-  $("hint").textContent = iso
-    ? "Use independently established equilibrium measurements."
-    : "Fit in hours. Later measurements stay visible.";
+
   $("models").innerHTML =
     family()
       .map(
@@ -383,6 +413,7 @@ function setup(eq) {
         ),
       )
       .join("");
+  syncMode();
   mapping();
   apply();
   analyze();
@@ -404,6 +435,11 @@ function analyze() {
   const used = data.filter((r) => !r.reason),
     X = used.map((r) => r.x),
     Y = used.map((r) => r.q);
+  check(
+    used.length > 0,
+    "No measurements in this range. Review the limits and exclusions.",
+  );
+  const start = Math.min(...data.map((r) => r.x));
   const lo = Math.min(...X),
     hi = Math.max(...X),
     end = Math.max(...data.map((r) => r.x));
@@ -413,7 +449,7 @@ function analyze() {
   const weighted = $("weight").selectedIndex === 1,
     lin = !iso && on("lin");
   check(!lin || !weighted, "Linear fits use unweighted transformed data.");
-  const chosen = family().filter(on);
+  const chosen = family().filter((k) => on(k) && !$(k).disabled);
   check(chosen.length, "Select at least one model");
   if (data.some((r) => r.q < 0))
     notes.push("Negative uptake retained. Check mass balance.");
@@ -488,7 +524,11 @@ function analyze() {
   ];
   const grid = [
     ...new Set([
-      ...Array.from({ length: 201 }, (_, i) => (end * i) / 200),
+      ...Array.from(
+        { length: 201 },
+        (_, i) => start + (end - start) * (i / 200),
+      ),
+      ...data.map((r) => r.x),
       lo,
       hi,
     ]),
@@ -615,6 +655,7 @@ function render() {
       $("plot").selectedIndex,
       Array.from({ length: 15 }, (_, i) => val("a" + i)),
       document.body.classList.contains("dark"),
+      $("chart").clientWidth < 540,
     );
     $("svg").disabled = $("png").disabled = false;
   } catch (e) {
@@ -624,8 +665,9 @@ function render() {
 $("workspace").oninput = (e) => {
   const t = e.target;
   if (t.closest("#axes") || t.id === "plot") {
-    if (t.id === "plot")
-      for (let i = 0; i < 8; i++) $("a" + i).value = i < 6 ? "" : "Linear";
+    if (t.id === "plot" || ["a12", "a13", "a14"].includes(t.id))
+      for (let i = 0; i < (t.id === "plot" ? 8 : 6); i++)
+        $("a" + i).value = i < 6 ? "" : "Linear";
     render();
     return;
   }
@@ -638,6 +680,9 @@ $("workspace").oninput = (e) => {
   }
   if (t.id === "raw") $("mapping").replaceChildren();
   if (t.id === "dose") points();
+  if (t.closest("#points,#params")) rememberSettings();
+  if (t.id === "lin" || t.id === "PFO") syncMode();
+  if (!dirty) $("source").textContent = "Settings changed · Run analysis";
   if (t.id === "all") $("lo").disabled = $("hi").disabled = on("all");
   if (t.closest("#points") && t.type === "checkbox")
     $("why" + t.id.slice(1)).hidden = !t.checked;
@@ -704,4 +749,7 @@ for (const id of ["svg", "png"])
   $(id).onclick = guard(async () =>
     save("figure." + id, await imageFile($("chart").firstChild, id)),
   );
+new ResizeObserver((entries) => {
+  if (scene && entries[0].contentRect.width) render();
+}).observe($("chart"));
 guard(() => setup(false))();

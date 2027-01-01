@@ -230,6 +230,7 @@ p {
   margin-bottom: 10px;
 }
 #chart svg {
+  height: auto;
   width: 100%;
   display: block;
 }
@@ -303,10 +304,28 @@ summary {
   #chart {
     overflow: auto;
   }
-  #chart svg {
-    min-width: 540px;
+  #figure .bar {
+    gap: 6px;
+  }
+  #figure .bar button {
+    padding: 7px;
+  }
+  #figure .bar select {
+    min-width: 0;
+    flex: 1;
   }
   #source {
     order: 3;
   }
+}
+
+#models label:has(input:disabled) {
+  color: var(--muted);
+}
+#points input:not([type="checkbox"]) {
+  width: 100%;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }

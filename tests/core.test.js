@@ -166,3 +166,43 @@ test("Inverse mass balance and undefined divisions", () => {
   }
   assert.throws(() => solveBatch("Volume", 1, 1, null, 2, 3));
 });
+import cases from "./reference.json" with { type: "json" };
+const rowsOf = (c) => c.x.map((x, i) => ({ x, q: c.y[i], sigma: c.sd[i] }));
+for (const c of cases)
+  test("NumPy reference: " + c.name + (c.weighted ? " weighted" : ""), () => {
+    const f = fit(c.name, rowsOf(c), undefined, c.weighted);
+    assert.equal(f.a.length, c.parameters.length);
+    f.a.forEach((v, i) => assert.ok(Math.abs(v / c.parameters[i] - 1) < 1e-6));
+    for (const [k, v] of Object.entries(c.metrics)) close(f.m[k], v, 1e-8);
+  });
+test("Common SD rescaling leaves inverse-variance estimates unchanged", () => {
+  const c = cases.at(-1);
+  for (const factor of [1e-16, 1e16]) {
+    const rows = rowsOf(c).map((r) => ({ ...r, sigma: r.sigma * factor }));
+    const f = fit(c.name, rows, undefined, true);
+    f.a.forEach((v, i) => close(v, c.parameters[i]));
+  }
+});
+test("PFO at an active upper limit agrees with a scalar derivative root", () => {
+  const rows = rowsOf(cases[0]);
+  const f = fit("PFO", rows, [
+    [6, 0, 7],
+    [0.15, 0, 2],
+  ]);
+  close(f.a[0], 7);
+  let lo = 0.1,
+    hi = 0.5;
+  for (let i = 0; i < 60; i++) {
+    const k = (lo + hi) / 2;
+    const slope = rows.reduce((sum, { x, q }) => {
+      const z = Math.exp(-k * x);
+      return sum + (7 * (1 - z) - q) * x * z;
+    }, 0);
+    if (slope > 0) hi = k;
+    else lo = k;
+  }
+  close(f.a[1], lo);
+  assert.ok(f.warnings.includes("At a bound"));
+  assert.equal(f.ci, null);
+  assert.equal(f.m.AIC, undefined);
+});

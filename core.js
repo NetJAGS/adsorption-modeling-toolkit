@@ -221,7 +221,11 @@ export function fit(name, rows, settings, weighted = false) {
     ),
   );
   const scale = B.map(([v], i) => Math.max(Math.abs(v), M.start[i] * 0.01));
-  const w = rows.map((r) => (weighted ? 1 / num(r.sigma, "SD") : 1 / Y));
+  // A common SD multiplier must not change the objective's numerical scale.
+  const sd = rows.map((r) => (weighted ? num(r.sigma, "SD") : 1));
+  const minSD = Math.min(...sd);
+  check(minSD > 0, "Positive SD required");
+  const w = sd.map((s) => minSD / s / Y);
   check(
     w.every((v) => Number.isFinite(v) && v > 0),
     "Positive SD required",
@@ -275,6 +279,20 @@ export function fit(name, rows, settings, weighted = false) {
         if (!best || loss < best.loss) best = { loss, z, iter };
         break;
       }
+      // Keep outward-pointing active coordinates fixed while solving for free ones.
+      projected.forEach((v, i) => {
+        if (
+          v !== z[i] ||
+          !(v === B[i][1] / scale[i] || v === B[i][2] / scale[i])
+        )
+          return;
+        for (let j = 0; j < p; j++) {
+          H.set(i, j, 0);
+          H.set(j, i, 0);
+        }
+        H.set(i, i, 1);
+        g[i] = 0;
+      });
       D.forEach((v, i) => H.set(i, i, H.get(i, i) + lambda * v));
       const delta = solve(H, Matrix.columnVector(g), true).to1DArray();
       const next = clamp(z.map((v, i) => v - delta[i])),

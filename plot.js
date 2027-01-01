@@ -4,6 +4,7 @@ export function draw(
   mode,
   a,
   dark,
+  compact = false,
 ) {
   const [qu, tu, cu] = a.slice(12);
   const Q = units.q[qu],
@@ -90,18 +91,24 @@ export function draw(
     legend.push({ name: "Extrapolation", color: ink, type: "dash" });
   const fs = +a[11],
     top = a[10] === "Top",
-    rows = Math.ceil(legend.length / 4),
+    columns = compact ? 2 : 4,
+    width = compact ? 420 : 800,
+    rows = Math.ceil(legend.length / columns),
     H = 385 + rows * 30,
     T = top ? rows * 30 + 16 : 16,
     B = T + 305,
     L = 97,
-    R = 772;
+    R = width - 28;
   let svg =
     '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' +
     labels.join(" versus ") +
-    '" width="800" height="' +
+    '" width="' +
+    width +
+    '" height="' +
     H +
-    '" viewBox="0 0 800 ' +
+    '" viewBox="0 0 ' +
+    width +
+    " " +
     H +
     '" font-family="Arial,sans-serif" font-size="' +
     fs +
@@ -180,9 +187,18 @@ export function draw(
     check(h > l, "Maximum must exceed minimum");
     const pos = (z) =>
       i ? B - ((B - T) * (z - l)) / (h - l) : L + ((R - L) * (z - l)) / (h - l);
-    const count = !i && !iso && !log && min === 0 && !a[2] && !a[3] ? 6 : 5;
+    const timeTicks =
+      !i &&
+      !iso &&
+      [0, 3, 4, 5, 6, 7].includes(mode) &&
+      !log &&
+      min === 0 &&
+      max > 0 &&
+      !a[2] &&
+      !a[3];
+    const count = compact && !i ? 3 : timeTicks ? 6 : 5;
     for (let j = 0; j <= count; j++) {
-      const z = count === 6 ? (max * j) / 6 : l + ((h - l) * j) / count,
+      const z = timeTicks ? (max * j) / count : l + ((h - l) * j) / count,
         p = pos(z),
         tick = +(log ? 10 ** z : z).toPrecision(3);
       if (i) {
@@ -204,7 +220,7 @@ export function draw(
     y = sy.pos;
   stroke(L, T, L, B, ink);
   stroke(L, B, R, B, ink);
-  text(430, B + 51, a[0] || labels[0]);
+  text((L + R) / 2, B + 51, a[0] || labels[0]);
   text(
     0,
     0,
@@ -212,8 +228,8 @@ export function draw(
     'transform="translate(16 ' + (B + T) / 2 + ') rotate(-90)"',
   );
   legend.forEach(({ name, color, type }, i) => {
-    let u = 32 + (i % 4) * 195,
-      v = (top ? 20 : B + 84) + 30 * Math.floor(i / 4);
+    let u = 32 + (i % columns) * 195,
+      v = (top ? 20 : B + 84) + 30 * Math.floor(i / columns);
     mark(u, v - 4, color, type);
     text(u + 88, v, name);
   });
@@ -274,7 +290,7 @@ export async function imageFile(svg, type) {
     await img.decode();
     const c = document.createElement("canvas");
     c.width = 3200;
-    c.height = img.naturalHeight * 4;
+    c.height = Math.round((img.naturalHeight * c.width) / img.naturalWidth);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
     return await new Promise((resolve) => c.toBlob(resolve));
   } finally {

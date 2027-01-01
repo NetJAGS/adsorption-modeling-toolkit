@@ -38,8 +38,8 @@ The browser test defaults to Microsoft Edge on Windows. Elsewhere set BROWSER_EX
 
 ## Scope
 
-Use one compatible experimental system per import. Inputs are concentration based. Files must be at most 2 MB with up to 1000 data rows and 64 columns. Use plain values in the first worksheet. The English interface supports light and dark themes. Wider figures and tables scroll on small screens.
+Use one compatible experimental system per import. Inputs are concentration based. Files must be at most 2 MB with up to 1000 data rows and 64 columns. Use plain values in the first worksheet. The English interface supports light and dark themes. Figures adapt to narrow screens. Wide tables scroll horizontally. Exclusions and custom parameter settings are retained per dose until data are reapplied or replaced.
 
-Priorities for further work include independent numerical benchmarks, localized terminology in Indonesian and Traditional Chinese, early-time insets and uncertainty methods for correlated observations.
+Priorities for further work include broader numerical benchmarks for correlated and weakly identifiable data, localized terminology in Indonesian and Traditional Chinese, early-time insets and uncertainty methods for correlated observations.
 
 [MIT license](LICENSE) · [Bundled dependency notices](THIRD_PARTY.txt)

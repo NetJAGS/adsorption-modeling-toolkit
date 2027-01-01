@@ -4,13 +4,42 @@ The local Windows run used Node.js 26 and Microsoft Edge. All examples were synt
 
 | Check | Result |
 | --- | --- |
-| node --test tests/core.test.js | 23 passed, 0 failed |
+| node --test tests/core.test.js | 38 passed, 0 failed |
 | npm run build | TypeScript data module checked and browser bundle built |
-| npm audit | 0 known vulnerabilities reported at test time |
 | Browser checks | 8 passed across local files and a loopback HTTP project path at 320, 375, 900 and 1280 CSS pixels |
 
 A manual reference case gives (10 − 5) mg/L × 0.1 L / 0.2 g = 2.5 mg/g and 50% removal. Separate expected values check each model at x = 1. For example, at equal fractions, rates 1 and 3 per hour and Q = 4 mg/g, the two-rate PSO prediction is 2(1/2 + 3/4) = 2.5 mg/g.
 
 Tests cover model recovery on noiseless arrays, noisy PFO and PSO intervals, supplied weights, invalid domains, inverse calculations, grouped statistics, range selection, CSV and XLSX round trips. The browser harness checks labels, page width, example recovery, model output, plot modes, missing data, invalid range, exclusion reasons, export invalidation, CSV, PNG and workbook generation. Screenshots use synthetic data.
 
-The parameter recovery tests reuse the model functions to generate data. They check optimization consistency and do not establish external agreement or field validity. No independent software benchmark, physical mobile device, Firefox, Safari or public deployment was tested.
+## Independent numerical check
+
+The original noiseless tests reuse the application model functions. The additional [Python reference](../tests/reference.py) imports no application code. It generates 32 positive, logarithmically spaced inputs from 0.12 to 96 and adds deterministic cosine perturbations with varying amplitude. For each candidate shape, NumPy 2.3.5 solves the linear coefficients by least squares. A coarse log grid followed by 30 refinements estimates the remaining shape parameters. This differs from the damped Jacobian iterations in the application.
+
+Use Python with NumPy to run `python tests/reference.py` from the project root to regenerate [reference.json](../tests/reference.json). Run `node --test tests/core.test.js` to compare the browser engine against the saved values. Regeneration is optional. Small changes in the last digits can occur across numerical libraries.
+
+| Fit | Largest absolute relative parameter difference |
+| --- | ---: |
+| PFO | 1.500e-9 |
+| PSO | 1.363e-9 |
+| TRA-PFO | 4.775e-9 |
+| TRA-PSO | 4.495e-9 |
+| Elovich | 1.880e-10 |
+| Weber-Morris | 1.391e-9 |
+| Langmuir | 1.726e-9 |
+| Freundlich | 1.618e-9 |
+| Sips | 1.535e-9 |
+| Temkin | 2.166e-10 |
+| Redlich-Peterson | 8.058e-8 |
+| Henry | 1.310e-14 |
+| PFO, inverse variance | 6.183e-10 |
+
+The parameter threshold was 1e-6 relative to each nonzero reference value. The largest absolute discrepancy across SSE, RMSE, MAE, R², adjusted R² and applicable AIC, AICc and BIC was below 9e-10. The metric threshold was 1e-8 times the larger of 1 and the absolute reference value.
+
+Two stress tests exposed solver defects. A common SD multiplier of 1e16 previously changed the weighted PFO rate from 0.18011744 to 0.20833333 per hour. Normalizing the weights now preserves estimates for multipliers of 1e-16 and 1e16. With PFO capacity capped at 7 mg/g the old fit failed to converge. Holding the active coordinate fixed gives a rate of 0.231461548 per hour, within 5e-10 of a scalar derivative root obtained by bisection. Boundary fits suppress intervals and likelihood scores.
+
+## Interface and scope
+
+The browser checks include dose switching, exclusion records in CSV, linear controls, empty time windows, log domains, axis resets, SVG content, PNG aspect ratio and a full 144 h chart at each width. See the [desktop](preview-1280.png) and [mobile](preview-375.png) captures. Wide tables still scroll horizontally.
+
+These benchmarks cover selected synthetic conditions. They do not verify real experiments, global optimality, interval coverage or agreement with a commercial package. Physical mobile devices, Firefox, Safari and public deployment were outside this run.

@@ -48,6 +48,14 @@ async function exercise(lang) {
   );
   assert(document.documentElement.scrollWidth <= innerWidth, "page width");
   assert(
+    get("chart").scrollWidth <= get("chart").clientWidth &&
+      get("chart").textContent.includes("144"),
+    "full time span",
+  );
+  const ratio =
+    get("chart").firstChild.viewBox.baseVal.height /
+    get("chart").firstChild.viewBox.baseVal.width;
+  assert(
     [...document.querySelectorAll("input,select,textarea")].every(
       (e) => e.labels.length || e.getAttribute("aria-label"),
     ),
@@ -70,6 +78,12 @@ async function exercise(lang) {
   for (let i = 0; i < 60 && blob.type !== "image/png"; i++)
     await new Promise((r) => setTimeout(r, 30));
   assert(blob.type === "image/png", "png");
+  const bmp = await createImageBitmap(blob);
+  assert(
+    bmp.width === 3200 && bmp.height === Math.round(3200 * ratio),
+    "PNG aspect ratio",
+  );
+  bmp.close();
   for (const o of get("plot").options) {
     fill("plot", o.value);
     assert(!get("svg").disabled, o.value);
@@ -85,6 +99,61 @@ async function exercise(lang) {
   fill("why3", "Synthetic exclusion");
   click("fit");
   assert(!get("csv").disabled, "refit");
+  fill("PFO00", 13);
+  fill("dose", "2");
+  assert(!get("PFO00").value && !get("e3"), "separate dose settings");
+  fill("dose", "1");
+  assert(
+    get("e3").checked &&
+      get("why3").value === "Synthetic exclusion" &&
+      get("PFO00").value === "13",
+    "dose restoration",
+  );
+  click("fit");
+  fill("sheet", "Processed");
+  click("csv");
+  assert(
+    (await blob.text()).includes("Synthetic exclusion"),
+    "recorded exclusion",
+  );
+  fill("lo", 60);
+  fill("hi", 65);
+  click("fit");
+  assert(
+    get("error").textContent.includes("No measurements") && get("csv").disabled,
+    "empty time range",
+  );
+  click("example");
+  assert(get("Q").disabled, "nonlinear controls");
+  click("lin");
+  assert(
+    !get("Q").disabled && get("weight").disabled && get("Elovich").disabled,
+    "linear controls",
+  );
+  fill("Q", 15);
+  fill("lo", 0.5);
+  click("fit");
+  assert(
+    get("comparison").textContent.includes("PFO linear") &&
+      get("comparison").textContent.includes("PSO linear"),
+    "linear fits",
+  );
+  click("example");
+  fill("a6", "Log");
+  assert(
+    get("svg").disabled && get("graphError").textContent.includes("positive"),
+    "log zero warning",
+  );
+  fill("a6", "Linear");
+  fill("a2", "1");
+  fill("a0", "Hours");
+  fill("a13", "min");
+  assert(
+    !get("a2").value &&
+      !get("a0").value &&
+      get("chart").textContent.includes("Time (min)"),
+    "display conversion",
+  );
   fill("raw", "Sample,Time,C0,Ct,Volume,Mass\nA,1,30,,100,100");
   click("map");
   click("apply");
@@ -92,6 +161,12 @@ async function exercise(lang) {
   click("example");
   click("iso");
   assert(get("comparison").textContent.includes("Langmuir"), "iso");
+  fill("a6", "Log");
+  fill("a7", "Log");
+  assert(!get("svg").disabled, "positive log scales");
+  click("svg");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert((await blob.text()).includes("Langmuir"), "SVG output");
   click("calc");
   assert(get("answer").textContent.includes("12 mg/g"), "mass balance");
   click("kin");
@@ -189,7 +264,7 @@ async function main() {
                 x: 0,
                 y: 0,
                 width,
-                height: Math.min(1250, size.height),
+                height: Math.min(width === 375 ? 1880 : 1320, size.height),
                 scale: 1,
               },
             });
