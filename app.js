@@ -1,4 +1,5 @@
 import {
+  doseGroups,
   solveBatch,
   batch,
   num,
@@ -263,7 +264,8 @@ function apply() {
     }
   });
   doseSettings.clear();
-  $("dose").innerHTML = options([...new Set(rows.map((r) => r.d))]);
+  groupsByDose = doseGroups(rows);
+  $("dose").innerHTML = options([...groupsByDose.keys()]);
   $("source").textContent = synthetic ? "Synthetic example" : "Local data";
   dirty = false;
   $("editor").open = false;
@@ -284,7 +286,8 @@ function rememberSettings() {
     ),
   );
 }
-const group = () => rows.filter((r) => r.d === +val("dose"));
+let groupsByDose = new Map();
+const group = () => groupsByDose.get(+val("dose")) ?? [];
 function points() {
   clear();
   $("points").innerHTML = group()

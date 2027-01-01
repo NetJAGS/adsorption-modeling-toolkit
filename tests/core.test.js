@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  doseGroups,
   models,
   fit,
   linear,
@@ -205,4 +206,73 @@ test("PFO at an active upper limit agrees with a scalar derivative root", () => 
   assert.ok(f.warnings.includes("At a bound"));
   assert.equal(f.ci, null);
   assert.equal(f.m.AIC, undefined);
+});
+
+test("Equivalent mg and mL ratios share one dose without losing exclusions", () => {
+  const rows = [
+    [30, 100],
+    [105, 350],
+    [210, 700],
+    [30.000001, 100],
+  ].map(([m, v], i) => ({
+    ...batch(1, 0.5, v * units.V.mL, m * units.m.mg),
+    id: i,
+    x: i,
+  }));
+  const snapshot = structuredClone(rows);
+  for (const dose of [0.3, rows[1].d]) {
+    const group = select(rows, dose, 0, 1, { 1: "QC" });
+    assert.deepEqual(
+      group.map((r) => r.id),
+      [0, 1, 2],
+    );
+    assert.deepEqual(
+      group.map((r) => r.reason),
+      ["", "QC", "Outside range"],
+    );
+  }
+  assert.deepEqual(rows, snapshot);
+});
+test("Repeated decimal responses have exact zero dispersion", () => {
+  for (const value of [0.1, -0.1, 1e-10, 1e9, 0]) {
+    const s = stats([value, value, value]);
+    assert.equal(s.mean, value);
+    assert.equal(s.sd, 0);
+    assert.equal(s.SE, 0);
+    assert.equal(s.RSD, value === 0 ? null : 0);
+  }
+});
+test("Henry fit on a constant decimal response has no R2", () => {
+  const f = fit(
+    "Henry",
+    [1, 2, 3].map((x) => ({ x, q: 0.1 })),
+  );
+  assert.equal(f.m.R2, null);
+  assert.equal(f.m.adjusted, null);
+  close(f.m.SSE, 3 / 700, 1e-12);
+});
+test("R2 ignores roundoff but preserves real variation at small scales", () => {
+  const flat = metrics([0.3, 0.1 + 0.2, 0.3], [0, 0, 0], 1);
+  assert.equal(flat.R2, null);
+  for (const scale of [1, 1e-12]) {
+    const y = [1, 2, 3].map((x) => x * scale);
+    assert.equal(metrics(y, y, 1).R2, 1);
+    assert.ok(stats(y).sd > 0);
+  }
+});
+
+test("Dose groups avoid chained rounding and retain small distinct doses", () => {
+  const e = Number.EPSILON;
+  for (const ds of [
+    [1, 1 + 6 * e, 1 + 12 * e],
+    [1 + 12 * e, 1 + 6 * e, 1],
+  ]) {
+    const rows = ds.map((d) => ({ d }));
+    const groups = doseGroups(rows);
+    assert.equal(groups.size, 2);
+    assert.equal(groups.get(1).length, 2);
+    for (const [d, g] of groups)
+      assert.equal(select(rows, d, 0, 1).length, g.length);
+  }
+  assert.equal(doseGroups([{ d: 1e-18 }, { d: 2e-18 }]).size, 2);
 });

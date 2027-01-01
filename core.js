@@ -39,14 +39,57 @@ export function batch(c, r, v, m) {
   Object.values(result).forEach((x) => num(x));
   return result;
 }
-export function stats(a) {
+// Relative only: a fixed absolute tolerance would merge distinct dilute doses.
+function roundoffEqual(a, b) {
+  return (
+    Math.abs(a - b) <= 8 * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b))
+  );
+}
+
+// Compare to a fixed minimum, never to the last member of a chain.
+// Use the shortest original representation for display, preserving row order.
+export function doseGroups(rows) {
+  const groups = [],
+    lookup = new Map();
+  for (const d of [...new Set(rows.map((r) => r.d))].sort((a, b) => a - b)) {
+    let g = groups.at(-1);
+    if (!g || !roundoffEqual(g.min, d)) {
+      g = { min: d, label: d, rows: [] };
+      groups.push(g);
+    }
+    if (String(d).length < String(g.label).length) g.label = d;
+    lookup.set(d, g);
+  }
+  const ordered = new Map();
+  for (const row of rows) {
+    const g = lookup.get(row.d);
+    g.rows.push(row);
+    ordered.set(g.label, g.rows);
+  }
+  return ordered;
+}
+
+function moments(a) {
   check(a.length, "No data");
-  const n = a.length,
-    mean = a.reduce((s, x) => s + num(x), 0) / n;
-  const sd =
-    n > 1
-      ? Math.sqrt(a.reduce((s, x) => s + (x - mean) ** 2, 0) / (n - 1))
-      : null;
+  const values = a.map((x) => num(x)),
+    n = values.length;
+  let lo = values[0],
+    hi = lo;
+  for (const v of values) {
+    lo = Math.min(lo, v);
+    hi = Math.max(hi, v);
+  }
+  if (lo === hi) return { n, mean: lo, ss: 0, constant: true };
+  // Center near the data before summing, including for large baselines.
+  const origin = lo / 2 + hi / 2;
+  const offsets = values.map((v) => v - origin);
+  const center = offsets.reduce((s, x) => s + x, 0) / n;
+  const ss = num(offsets.reduce((s, x) => s + (x - center) ** 2, 0));
+  return { n, mean: num(origin + center), ss, constant: roundoffEqual(lo, hi) };
+}
+export function stats(a) {
+  const { n, mean, ss } = moments(a);
+  const sd = n > 1 ? Math.sqrt(ss / (n - 1)) : null;
   return {
     n,
     mean: num(mean),
@@ -57,19 +100,19 @@ export function stats(a) {
 }
 export function select(rows, dose, lo, hi, reasons = {}) {
   check(lo >= 0 && hi >= lo, "Invalid fitting interval");
-  return rows
-    .filter((r) => r.d === dose)
-    .map((r) => {
-      const why = reasons[r.id]?.trim();
-      check(
-        !(r.id in reasons) || why,
-        "Give a reason for excluding row " + r.id,
-      );
-      return {
-        ...r,
-        reason: why || (r.x < lo || r.x > hi ? "Outside range" : ""),
-      };
-    });
+  const groups = doseGroups(rows);
+  const selected =
+    groups.get(dose) ??
+    [...groups.values()].find((group) => group.some((r) => r.d === dose)) ??
+    [];
+  return selected.map((r) => {
+    const why = reasons[r.id]?.trim();
+    check(!(r.id in reasons) || why, "Give a reason for excluding row " + r.id);
+    return {
+      ...r,
+      reason: why || (r.x < lo || r.x > hi ? "Outside range" : ""),
+    };
+  });
 }
 const exp = (x) => -Math.expm1(-x),
   sat = (x) => x / (1 + x);
@@ -165,13 +208,12 @@ export function bounds(M) {
   ]);
 }
 export function metrics(y, pred, p, likelihood = true) {
-  const { n, mean } = stats(y);
+  const { n, ss: T, constant } = moments(y);
   check(n === pred.length && n > p, "Insufficient data");
   const e = y.map((v, i) => num(v - pred[i])),
     sum = (a) => num(a.reduce((s, v) => s + v, 0));
   const SSE = sum(e.map((x) => x * x)),
-    T = sum(y.map((x) => (x - mean) ** 2)),
-    R2 = T ? 1 - SSE / T : null,
+    R2 = constant || !T ? null : 1 - SSE / T,
     k = p + 1;
   const out = {
     SSE,

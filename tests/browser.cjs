@@ -288,12 +288,70 @@ async function exercise(lang) {
     fill("sheet", "Processed");
     click("csv");
     assert((await blob.text()).includes("Warning"), code + " sample name");
+    fill(
+      "raw",
+      "Sample,Time,C0,Ct,Volume,Mass\nA,1,10,9,100,30\nB,2,10,8,350,105\nC,2,10,8,700,210\nD,3,10,7,100,30\nE,4,10,6,100,30.000001",
+    );
+    click("map");
+    click("apply");
+    assert(
+      get("dose").options.length === 2 &&
+        get("dose").value === "0.3" &&
+        get("points").querySelectorAll("label").length === 4,
+      code + " dose groups",
+    );
+    click("PFO");
+    click("PSO");
+    click("Weber-Morris");
+    click("fit");
+    assert(
+      !get("csv").disabled &&
+        get("stats").querySelectorAll("tr")[2].cells[2].textContent === "2",
+      code + " pooled replicates",
+    );
+    fill("sheet", "Processed");
+    click("csv");
+    const processed = (await blob.text()).trim().split(/\r?\n/);
+    assert(
+      processed.length === 5 &&
+        processed[2].split(",")[7] === "0.29999999999999993",
+      code + " raw dose preserved",
+    );
     click("example");
     click("iso");
     assert(
       get("heading").textContent === eq &&
         get("comparison").textContent.includes("Langmuir"),
       code + " isotherm",
+    );
+    fill(
+      "raw",
+      "Sample,Ce,C0,Volume,Mass\nA,1,2,100,1000\nB,2,3,100,1000\nC,3,4,100,1000",
+    );
+    click("map");
+    click("apply");
+    click("Langmuir");
+    click("Freundlich");
+    click("Henry");
+    click("fit");
+    const comparison = get("comparison").querySelectorAll("tr")[1].cells;
+    const unavailable = {
+      en: "N/A",
+      id: "Tidak tersedia",
+      "zh-Hant": "不適用",
+    }[code];
+    assert(
+      [4, 5].every((i) => comparison[i].textContent === unavailable),
+      code + " constant response R2",
+    );
+    click("csv");
+    const exported = (await blob.text()).split(/\r?\n/)[1].split(",");
+    assert(
+      exported[0] === "Henry" &&
+        exported[4] === "" &&
+        exported[5] === "" &&
+        Math.abs(+exported[1] - 3 / 700) < 1e-12,
+      code + " constant response CSV",
     );
     click("calc");
     fill("c", 30);

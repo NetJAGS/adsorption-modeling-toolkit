@@ -24,6 +24,8 @@ Use a decimal point for numeric inputs in every language. The methodology, templ
 
 The calculator also solves the batch balance for concentration, volume or mass. The modeling workspace includes PFO, PSO, two additive two-rate variants, Elovich, Weber-Morris, Henry, Langmuir, Freundlich, Sips, Temkin and Redlich-Peterson. Linear PFO and PSO are optional separate analyses.
 
+Equivalent doses that differ only by floating-point roundoff appear together. The processed data retain the calculated dose for each row. For constant responses or differences within numerical roundoff, R² and adjusted R² appear as unavailable and their spreadsheet cells are empty. Use the residuals and absolute errors to inspect the fit.
+
 ## Development
 
 Use Node.js 26 with npm. In Windows PowerShell use npm.cmd if script execution is restricted.

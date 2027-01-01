@@ -4,7 +4,7 @@ The local Windows run used Node.js 26 and Microsoft Edge. All examples were synt
 
 | Check | Result |
 | --- | --- |
-| node --test tests/core.test.js | 38 passed, 0 failed |
+| node --test tests/core.test.js | 43 passed, 0 failed |
 | npm run build | TypeScript data module checked and browser bundle built |
 | Browser checks | 8 passed across local files and a loopback HTTP project path at 320, 375, 900 and 1280 CSS pixels |
 
@@ -43,6 +43,12 @@ Two stress tests exposed solver defects. A common SD multiplier of 1e16 previous
 The browser checks include dose switching, exclusion records in CSV, linear controls, empty time windows, log domains, axis resets, SVG content, PNG aspect ratio and a full 144 h chart at each width. See the [desktop](preview-1280.png) and [mobile](preview-375.png) captures. Wide tables still scroll horizontally.
 
 These benchmarks cover selected synthetic conditions. They do not verify real experiments, global optimality, interval coverage or agreement with a commercial package. Physical mobile devices, Firefox, Safari and public deployment were outside this run.
+
+## Roundoff regressions
+
+- The ratios 30 mg / 100 mL, 105 mg / 350 mL and 210 mg / 700 mL all represent 0.3 g/L. All three records now belong to one group. A separate 30.000001 mg / 100 mL record stays distinct. Tests also cover reversed input order, chaining, very small doses and exclusion reasons.
+- For Ce values of 1, 2 and 3 mg/L and constant qe of 0.1 mg/g, the least squares Henry slope is 3/70 L/g and SSE is 3/700 (mg/g)². Both R² measures are undefined. The former result of approximately −7.42 × 10³⁰ was a rounding artifact. Tests also check repeated negative and zero responses, roundoff near 0.3 and genuine variation at a scale of 1e-12.
+- Browser tests in all three interface languages verify dose selection, replicate counts, preservation of per-row dose in the processed CSV, localized unavailable values and empty R² fields in the comparison CSV. The independent NumPy fixtures were regenerated in memory and matched all 13 saved cases.
 
 ## Language switching
 
