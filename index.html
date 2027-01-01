@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'"
+    />
+    <title>AdsorbLab | Environmental lab tools</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="bundle.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <strong
+          ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#06766d" />
+            <path
+              d="M6 24 Q10 9 26 8"
+              stroke="white"
+              fill="none"
+              stroke-width="2"
+            />
+            <circle cx="17" cy="18" r="3" fill="#91f2d7" />
+            <circle cx="24" cy="23" r="2" fill="white" /></svg
+          >AdsorbLab</strong
+        ><span>Environmental lab tools</span
+        ><button id="theme">Dark theme</button>
+      </div>
+    </header>
+    <main>
+      <nav>
+        <button id="kin">Kinetics</button><button id="iso">Isotherms</button
+        ><button id="calc">Calculator</button
+        ><a href="docs/methodology.md">Methodology</a>
+      </nav>
+      <div id="calculator" hidden>
+        <h1>Batch calculator</h1>
+        <section>
+          <div class="grid" id="fields"></div>
+          <p id="answer" role="status"></p>
+        </section>
+      </div>
+      <div id="workspace">
+        <div class="bar">
+          <h1 id="heading"></h1>
+          <span id="source"></span><button id="example">Reset example</button>
+        </div>
+        <div class="layout">
+          <aside>
+            <section>
+              <h2>Experimental data</h2>
+              <details id="editor">
+                <summary>Import or edit data</summary>
+                <p>
+                  Use a header and decimal points. Paste a table or choose a
+                  trusted CSV or XLSX file (first sheet only). Switching studies
+                  replaces inputs.
+                </p>
+                <label
+                  >File<input type="file" id="file" accept=".xlsx,.csv"
+                /></label>
+                <label
+                  >Measurements<textarea
+                    id="raw"
+                    rows="6"
+                    spellcheck="false"
+                  ></textarea>
+                </label>
+                <div class="bar">
+                  <button id="map">Map columns</button
+                  ><button id="template">Template</button
+                  ><button id="download">Synthetic CSV</button>
+                </div>
+                <div class="grid" id="mapping"></div>
+                <div class="grid" id="units"></div>
+                <button id="apply">Apply data</button>
+              </details>
+              <label>Adsorbent dose (g/L)<select id="dose"></select></label>
+              <details>
+                <summary>Measurements and exclusions</summary>
+                <p>Check to exclude. Give a reason for each exclusion.</p>
+                <div id="points"></div>
+              </details>
+            </section>
+            <section>
+              <h2>Fit settings</h2>
+              <div id="windowBox">
+                <label><input type="checkbox" id="all" /> Use all times</label>
+                <div class="grid">
+                  <label>From (h)<input id="lo" value="0" /></label
+                  ><label>Through (h)<input id="hi" value="48" /></label>
+                </div>
+              </div>
+              <label
+                >Objective<select id="weight">
+                  <option>Unweighted</option>
+                  <option>Inverse variance (SD column)</option>
+                </select></label
+              >
+              <p id="hint"></p>
+              <div id="models"></div>
+              <details>
+                <summary>Initial values and bounds</summary>
+                <p>
+                  Blank fields use automatic settings. See parameter results for
+                  applied values.
+                </p>
+                <div id="params"></div>
+              </details>
+              <button class="primary" id="fit">Run analysis</button>
+            </section>
+          </aside>
+          <article>
+            <div role="alert" id="error"></div>
+            <div id="cards"></div>
+            <section id="figure">
+              <div class="bar">
+                <h2>Figure</h2>
+                <select id="plot" aria-label="Plot type"></select
+                ><button id="svg" disabled>SVG</button
+                ><button id="png" disabled>PNG</button>
+              </div>
+              <div id="chart"></div>
+              <p id="graphError" role="alert"></p>
+              <details>
+                <summary>Figure settings</summary>
+                <div class="grid" id="axes"></div>
+              </details>
+            </section>
+            <section>
+              <h2>Model comparison</h2>
+              <div id="comparison"></div>
+              <p>
+                Inspect residuals and parameter uncertainty alongside error
+                metrics. A good fit does not establish a mechanism or confirm
+                equilibrium.
+              </p>
+              <details>
+                <summary>Equations and parameters</summary>
+                <div id="results"></div>
+              </details>
+              <details>
+                <summary>Replicate statistics</summary>
+                <div id="stats"></div>
+              </details>
+              <details>
+                <summary>Analysis record</summary>
+                <div id="summary"></div>
+              </details>
+              <div class="bar">
+                <select id="sheet" aria-label="CSV table"></select
+                ><button id="csv" disabled>Save CSV</button
+                ><button id="xlsx" disabled>Excel workbook</button>
+              </div>
+            </section>
+          </article>
+        </div>
+      </div>
+      <footer>
+        AdsorbLab 0.1 · Joy Anjora Ginting · NetJAGS · Local processing
+      </footer>
+    </main>
+  </body>
+</html>

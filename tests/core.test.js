@@ -1,0 +1,168 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  models,
+  fit,
+  linear,
+  batch,
+  units,
+  stats,
+  metrics,
+  select,
+  num,
+  bounds,
+} from "../core.js";
+import { parse, csv, workbook, load, sample } from "../data.ts";
+import { readSheet } from "read-excel-file/browser";
+const close = (x, y, t = 1e-7) =>
+  assert.ok(Math.abs(x - y) <= t * Math.max(1, Math.abs(y)), x + " vs " + y);
+test("Mass balance and conversions", () => {
+  const b = batch(
+    10000 * units.C["µg/L"],
+    5,
+    100 * units.V.mL,
+    200 * units.m.mg,
+  );
+  close(b.q, 2.5);
+  close(b.removal, 50);
+  close(b.d, 2);
+  close(b.q / units.q["µg/g"], 2500);
+  close(2 * units.t.d, 48);
+  close(3600 * units.t.s, 60 * units.t.min);
+  close(1e6 * units.C["ng/L"], 1);
+  assert.ok(batch(1, 2, 1, 1).q < 0);
+});
+test("Missing and nonphysical values", () => {
+  for (const v of ["", " ", null, undefined, NaN, Infinity, "1g", "0xff"])
+    assert.throws(() => num(v));
+  for (const a of [
+    [0, 1, 1, 1],
+    [1, -1, 1, 1],
+    [1, 0, 0, 2],
+    [1, 2, 2, 0],
+  ])
+    assert.throws(() => batch(...a));
+});
+test("Sample SD, RSD and SE", () => {
+  const s = stats([1, 2, 3]);
+  close(s.mean, 2);
+  close(s.sd, 1);
+  close(s.RSD, 50);
+  close(s.SE, 1 / Math.sqrt(3));
+  assert.equal(stats([0]).sd, null);
+  assert.equal(stats([-1, 1]).RSD, null);
+});
+test("Raw scale metrics and Gaussian penalties", () => {
+  const s = metrics([1, 2, 3, 4], [1, 3, 2, 4], 1);
+  close(s.SSE, 2);
+  close(s.RMSE, Math.SQRT1_2);
+  close(s.MAE, 0.5);
+  close(s.R2, 0.6);
+  close(s.adjusted, 0.6);
+  close(s.AIC, 12.5789195433976);
+  close(s.AICc, s.AIC + 12);
+  close(s.BIC, 11.35150826564);
+  assert.equal(metrics([1, 1], [1, 1], 1).R2, null);
+  assert.equal(metrics([1, 2, 3], [1, 3, 2], 1).AICc, null);
+  assert.equal(metrics([1, 2], [1, 2], 1).AIC, undefined);
+});
+test("Independent hand calculations at x=1", () => {
+  const m = models(1, 1);
+  const cases = {
+    PFO: [[4, Math.LN2], 2],
+    PSO: [[4, 0.25], 2],
+    "TRA-PFO": [[4, 0.5, Math.LN2, Math.LN2], 2.5],
+    "TRA-PSO": [[4, 0.5, 1, 2], 2.5],
+    Elovich: [[Math.E - 1, 1], 1],
+    "Weber-Morris": [[2, 1], 3],
+    Langmuir: [[6, 2], 4],
+    Freundlich: [[5, 0.7], 5],
+    Sips: [[10, 2, 2], 8],
+    Temkin: [[3, Math.E], 3],
+    "Redlich-Peterson": [[6, 2, 0.7], 2],
+    Henry: [[5], 5],
+  };
+  for (const [name, [params, y]] of Object.entries(cases))
+    close(m[name].fn(1, params), y);
+});
+const M = models(10, 5);
+function synthetic(name, a) {
+  return Array.from({ length: 40 }, (_, i) => ({
+    x: i + 1,
+    q: M[name].fn(i + 1, a),
+    sigma: 0.02,
+  }));
+}
+for (const [name, m] of Object.entries(M))
+  test("Recover " + name, () => {
+    const a = name === "Sips" ? [5, 0.1, 1.4] : m.start;
+    const f = fit(name, synthetic(name, a));
+    f.a.forEach((v, i) => close(v, a[i], 1e-5));
+    assert.ok(f.iter < 250);
+  });
+test("Dose, inclusive range, replicates and reason", () => {
+  const rows = [0, 48, 48, 144, 24].map((x, id) => ({
+    x,
+    id,
+    d: id === 4 ? 2 : 1,
+  }));
+  const r = select(rows, 1, 0, 48, { 1: "QC" });
+  assert.equal(r.length, 4);
+  assert.equal(r.filter((v) => !v.reason).length, 2);
+  assert.equal(r[1].reason, "QC");
+  assert.ok(r[3].reason);
+  assert.throws(() => select(rows, 1, 0, 48, { 0: "" }));
+  assert.throws(() => select(rows, 1, 48, 0));
+});
+test("Weighted, transformed and interval fits", () => {
+  for (const k of ["PFO", "PSO"]) {
+    const a = [8, 0.05],
+      r = synthetic(k, a);
+    close(linear(k, r, 8).a[1], 0.05);
+    r.forEach((v, i) => (v.q += 0.01 * Math.sin(i)));
+    assert.equal(fit(k, r, undefined, true).m.AIC, undefined);
+    assert.ok(fit(k, r).ci);
+  }
+});
+test("Insufficient, invalid bounds, zero Temkin and bad weights", () => {
+  assert.throws(() => fit("PSO", [{ x: 1, q: 1 }]));
+  const r = synthetic("PFO", [4, 1]);
+  r[0].x = 0;
+  r[0].sigma = 0;
+  assert.throws(() => fit("Temkin", r));
+  assert.throws(() => fit("PFO", r, undefined, true));
+  const b = bounds(M.PFO);
+  b[0][2] = 1;
+  assert.throws(() => fit("PFO", r, b));
+});
+test("CSV round trip, tabs, malformed rows, spreadsheet safety", () => {
+  for (const i of [false, true]) assert.equal(csv(parse(sample(i))), sample(i));
+  assert.deepEqual(parse("A\tB\n1\t2")[1], ["1", "2"]);
+  assert.throws(() => parse("A,B\n1,2,3"));
+  assert.ok(csv([["=SUM(1)", -1]]).startsWith("'="));
+});
+test("XLSX import and multi-sheet workbook round trip", async () => {
+  const data = [
+    ["Sample", "Time"],
+    ["Synthetic", 48],
+  ];
+  const blob = await workbook({ Input: data, Second: [["Value"], [2.5]] });
+  const f = new File([blob], "input.xlsx");
+  assert.equal(await load(f), csv(data));
+  assert.deepEqual(await readSheet(f, 2), [["Value"], [2.5]]);
+});
+import { solveBatch } from "../core.js";
+test("Inverse mass balance and undefined divisions", () => {
+  for (const [k, i] of [
+    ["C0", 0],
+    ["Ct or Ce", 1],
+    ["Volume", 2],
+    ["Mass", 3],
+    ["Mass from dose", 3],
+  ]) {
+    const args = [10, 5, 0.1, 0.2, 2.5, 2];
+    args[i] = null;
+    close(solveBatch(k, ...args).q, 2.5);
+  }
+  assert.throws(() => solveBatch("Volume", 1, 1, null, 2, 3));
+});

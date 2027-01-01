@@ -1,0 +1,26 @@
+{
+  "name": "adsorption-modeling-toolkit",
+  "version": "0.1.0",
+  "description": "Browser-based batch adsorption calculations, kinetic and isotherm fitting, and scientific visualization.",
+  "scripts": {
+    "test": "node --test tests/core.test.js",
+    "build": "tsc --noEmit --target es2022 --module nodenext --skipLibCheck data.ts && esbuild app.js --bundle --minify --legal-comments=eof --outfile=bundle.js",
+    "browser": "node tests/browser.cjs"
+  },
+  "author": "Joy Anjora Ginting",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "jstat": "^2.0.0",
+    "ml-matrix": "^6.15.1",
+    "papaparse": "^5.7.2",
+    "read-excel-file": "^9.3.35",
+    "write-excel-file": "^4.1.24"
+  },
+  "devDependencies": {
+    "@types/papaparse": "^5.5.3",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}
