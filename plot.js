@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import { units, check, num } from "./core.js";
 export function draw(
   { iso, data, used, means, fits, lo, hi, grid },
@@ -21,7 +22,7 @@ export function draw(
     [xLabel, "Ct (" + cu + ")"],
     [xLabel, "C/C0"],
     [xLabel, "Removal (%)"],
-  ][mode];
+  ][mode].map(t);
   const colors = dark
     ? ["#77caff", "#ffa666", "#5be1ba", "#fa9bc3", "#f9dc60", "#afaaff"]
     : ["#006aaf", "#c14f00", "#008561", "#ad4982", "#886400", "#6247ba"];
@@ -101,7 +102,7 @@ export function draw(
     R = width - 28;
   let svg =
     '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' +
-    labels.join(" versus ") +
+    labels.join(" " + t("versus") + " ") +
     '" width="' +
     width +
     '" height="' +
@@ -231,7 +232,7 @@ export function draw(
     let u = 32 + (i % columns) * 195,
       v = (top ? 20 : B + 84) + 30 * Math.floor(i / columns);
     mark(u, v - 4, color, type);
-    text(u + 88, v, name);
+    text(u + 88, v, t(name));
   });
   svg +=
     '<defs><clipPath id="plotArea"><rect x="' +

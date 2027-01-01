@@ -1,0 +1,355 @@
+{
+  "Language": ["Bahasa", "語言"],
+  "Environmental lab tools": ["Alat laboratorium lingkungan", "環境實驗室工具"],
+  "Dark theme": ["Tema gelap", "深色模式"],
+  "Light theme": ["Tema terang", "淺色模式"],
+  "Kinetics": ["Kinetika", "動力學"],
+  "Isotherms": ["Isoterm", "等溫線"],
+  "Calculator": ["Kalkulator", "計算機"],
+  "Methodology": ["Metodologi (EN)", "研究方法（英文）"],
+  "Batch calculator": ["Kalkulator adsorpsi sistem batch", "批次吸附計算機"],
+  "Solve for": ["Hitung", "求解項目"],
+  "Capacity": ["Kapasitas", "吸附容量"],
+  "Mass": ["Massa", "質量"],
+  "Volume": ["Volume", "體積"],
+  "Mass from dose": ["Massa dari dosis", "由劑量求質量"],
+  "Ct or Ce": ["Ct atau Ce", "Ct 或 Ce"],
+  "Concentration": ["Konsentrasi", "濃度"],
+  "Measurement": ["Pengukuran", "量測類型"],
+  "Time point": ["Titik waktu", "指定時間"],
+  "Equilibrium": ["Kesetimbangan", "平衡"],
+  "Dose": ["Dosis", "劑量"],
+  "Removal": ["Penyisihan", "去除率"],
+  "Check concentration increase": [
+    "Periksa kenaikan konsentrasi",
+    "請確認濃度上升的原因"
+  ],
+  "Local processing": ["Pemrosesan lokal", "本機運算"],
+  "Reset example": ["Pulihkan contoh", "重設範例"],
+  "Replace the current data with a synthetic example?": [
+    "Ganti data saat ini dengan contoh sintetis?",
+    "要以模擬範例取代目前的資料嗎？"
+  ],
+  "Experimental data": ["Data eksperimen", "實驗資料"],
+  "Import or edit data": ["Impor atau sunting data", "匯入或編輯資料"],
+  "Use a header and decimal points. Paste a table or choose a trusted CSV or XLSX file (first sheet only). Switching studies replaces inputs.": [
+    "Gunakan baris judul dan titik desimal. Tempel tabel atau pilih CSV atau XLSX tepercaya (hanya lembar pertama). Beralih jenis analisis akan mengganti data masukan.",
+    "請使用欄名與小數點。可貼上表格或選擇可信任的 CSV 或 XLSX 檔案（僅讀取第一張工作表）。切換研究類型會取代輸入資料。"
+  ],
+  "File": ["Berkas", "檔案"],
+  "Measurements": ["Pengukuran", "量測資料"],
+  "Map columns": ["Petakan kolom", "對應欄位"],
+  "Template": ["Templat", "範本"],
+  "Synthetic CSV": ["CSV sintetis", "模擬資料 CSV"],
+  "Apply data": ["Terapkan data", "套用資料"],
+  "Adsorbent dose": ["Dosis adsorben", "吸附劑投加量"],
+  "Measurements and exclusions": [
+    "Pengukuran dan pengecualian",
+    "量測資料與排除項目"
+  ],
+  "Check to exclude. Give a reason for each exclusion.": [
+    "Centang untuk mengecualikan titik. Berikan alasan untuk setiap pengecualian.",
+    "勾選要排除的資料，並逐筆填寫原因。"
+  ],
+  "Exclusion reason": ["Alasan pengecualian", "排除原因"],
+  "Fit settings": ["Pengaturan fitting", "擬合設定"],
+  "Use all times": ["Gunakan semua waktu", "使用所有時間點"],
+  "From": ["Dari", "起點"],
+  "Through": ["Sampai", "終點"],
+  "Objective": ["Fungsi objektif", "目標函數"],
+  "Unweighted": ["Tanpa bobot", "不加權"],
+  "Inverse variance (SD column)": [
+    "Invers varians (kolom SD)",
+    "變異數倒數加權（SD 欄）"
+  ],
+  "Initial values and bounds": ["Nilai awal dan batas", "初始值與界限"],
+  "Blank fields use automatic settings. See parameter results for applied values.": [
+    "Kosongkan untuk memakai pengaturan otomatis. Lihat nilai yang digunakan pada hasil parameter.",
+    "留白時使用自動設定。實際採用的數值請見參數結果。"
+  ],
+  "Run analysis": ["Jalankan analisis", "執行分析"],
+  "Figure": ["Grafik", "圖表"],
+  "Plot type": ["Jenis grafik", "圖表類型"],
+  "Scientific figure": ["Grafik ilmiah", "科學圖表"],
+  "Figure settings": ["Pengaturan grafik", "圖表設定"],
+  "Changing display units resets axis limits and custom titles.": [
+    "Mengubah satuan tampilan akan mengatur ulang batas dan judul sumbu.",
+    "變更顯示單位會重設座標軸範圍與自訂標題。"
+  ],
+  "Model comparison": ["Perbandingan model", "模型比較"],
+  "Inspect residuals and parameter uncertainty alongside error metrics. A good fit does not establish a mechanism or confirm equilibrium.": [
+    "Periksa residual dan ketidakpastian parameter bersama metrik galat. Kecocokan model tidak membuktikan mekanisme atau tercapainya kesetimbangan.",
+    "請同時檢視殘差、參數不確定度與誤差指標。良好的擬合無法證明吸附機制，也無法確認已達平衡。"
+  ],
+  "Equations and parameters": ["Persamaan dan parameter", "方程式與參數"],
+  "Replicate statistics": ["Statistik replikasi", "重複量測統計"],
+  "Analysis record": ["Catatan analisis", "分析紀錄"],
+  "CSV table": ["Tabel CSV", "CSV 資料表"],
+  "Save CSV": ["Simpan CSV", "儲存 CSV"],
+  "Excel workbook": ["Buku kerja Excel", "Excel 活頁簿"],
+  "Time": ["Waktu", "時間"],
+  "Sample": ["Sampel", "樣品"],
+  "SD (mg/g, optional)": ["SD (mg/g, opsional)", "SD（mg/g，選填）"],
+  "Unmapped": ["Belum dipetakan", "未對應"],
+  "Synthetic example": ["Contoh sintetis", "模擬範例"],
+  "Local data": ["Data lokal", "本機資料"],
+  "Pending edits": ["Perubahan belum diterapkan", "尚未套用變更"],
+  "Settings changed": ["Pengaturan berubah", "設定已變更"],
+  "Use independently established equilibrium measurements.": [
+    "Gunakan data kesetimbangan yang sudah dikonfirmasi secara terpisah.",
+    "請使用已另行確認達到平衡的量測值。"
+  ],
+  "Linear PFO requires independent Q above all fitted uptake values. Linear PSO requires positive time and uptake.": [
+    "PFO linear memerlukan Q dari pengukuran terpisah yang melebihi semua nilai q dalam fitting. PSO linear memerlukan waktu dan q positif.",
+    "線性 PFO 需另行取得高於所有擬合吸附量的 Q。線性 PSO 的時間與吸附量皆須為正值。"
+  ],
+  "Fit in hours. Later measurements stay visible.": [
+    "Fitting dalam jam. Pengukuran setelah batas waktu tetap terlihat.",
+    "以小時為單位擬合，仍顯示後續量測值。"
+  ],
+  "Equilibrium isotherms": ["Isoterm kesetimbangan", "平衡吸附等溫線"],
+  "Adsorption kinetics": ["Kinetika adsorpsi", "吸附動力學"],
+  "Linear only": ["Hanya linear", "僅線性擬合"],
+  "Linear PFO Q": ["Q PFO linear", "線性 PFO 的 Q"],
+  "Start": ["Awal", "初值"],
+  "Min": ["Min", "下限"],
+  "Max": ["Maks", "上限"],
+  "qe vs Ce": ["qe terhadap Ce", "qe 對 Ce"],
+  "qt vs time": ["qt terhadap waktu", "qt 對時間"],
+  "Predicted vs observed": ["Prediksi terhadap pengamatan", "預測值對觀測值"],
+  "Residual vs fitted": ["Residual terhadap hasil fitting", "殘差對擬合值"],
+  "Residual vs Ce": ["Residual terhadap Ce", "殘差對 Ce"],
+  "Residual vs time": ["Residual terhadap waktu", "殘差對時間"],
+  "Mean and SD": ["Rerata dan SD", "平均值與標準差"],
+  "Ct vs time": ["Ct terhadap waktu", "Ct 對時間"],
+  "C/C0 vs time": ["C/C0 terhadap waktu", "C/C0 對時間"],
+  "Removal vs time": ["Penyisihan terhadap waktu", "去除率對時間"],
+  "X title": ["Judul X", "X 軸標題"],
+  "Y title": ["Judul Y", "Y 軸標題"],
+  "X min": ["X min", "X 下限"],
+  "X max": ["X maks", "X 上限"],
+  "Y min": ["Y min", "Y 下限"],
+  "Y max": ["Y maks", "Y 上限"],
+  "X scale": ["Skala X", "X 軸刻度"],
+  "Y scale": ["Skala Y", "Y 軸刻度"],
+  "Symbols": ["Simbol", "資料點符號"],
+  "Stroke": ["Tebal garis", "線寬"],
+  "Legend": ["Legenda", "圖例位置"],
+  "Font size": ["Ukuran huruf", "字型大小"],
+  "Linear": ["Linear", "線性"],
+  "Log": ["Log", "對數"],
+  "Circle": ["Lingkaran", "圓形"],
+  "Square": ["Persegi", "方形"],
+  "Top": ["Atas", "上方"],
+  "Bottom": ["Bawah", "下方"],
+  "Used in fit": ["Dipakai dalam fitting", "納入擬合"],
+  "Fit span h": ["Rentang fitting (jam)", "擬合範圍 (h)"],
+  "Fit span mg/L": ["Rentang fitting (mg/L)", "擬合範圍 (mg/L)"],
+  "Models": ["Model", "模型數"],
+  "Model": ["Model", "模型"],
+  "adjusted": ["R² terkoreksi", "調整後 R²"],
+  "Parameter": ["Parameter", "參數"],
+  "Estimate": ["Estimasi", "估計值"],
+  "95% low": ["Batas bawah 95%", "95% 下限"],
+  "95% high": ["Batas atas 95%", "95% 上限"],
+  "Mean mg/g": ["Rerata mg/g", "平均值 mg/g"],
+  "Comparison": ["Perbandingan", "模型比較"],
+  "Parameters": ["Parameter", "參數"],
+  "Processed": ["Data olahan", "處理後資料"],
+  "Replicates": ["Replikasi", "重複量測"],
+  "Residuals": ["Residual", "殘差"],
+  "Curves": ["Kurva", "擬合曲線"],
+  "Summary": ["Ringkasan", "摘要"],
+  "Setting": ["Pengaturan", "設定"],
+  "Value": ["Nilai", "數值"],
+  "Dataset": ["Dataset", "資料集"],
+  "Study": ["Analisis", "研究類型"],
+  "Dose g/L": ["Dosis g/L", "劑量 g/L"],
+  "Requested h": ["Rentang pilihan (jam)", "指定時間 (h)"],
+  "Observed fit Time (h)": [
+    "Waktu teramati dalam fitting (jam)",
+    "擬合時間範圍 (h)"
+  ],
+  "Observed fit Ce (mg/L)": [
+    "Ce teramati dalam fitting (mg/L)",
+    "擬合 Ce 範圍 (mg/L)"
+  ],
+  "All": ["Semua", "全部"],
+  "Included": ["Dipakai", "納入"],
+  "Excluded": ["Dikecualikan", "排除"],
+  "Extrapolation": ["Ekstrapolasi", "外推"],
+  "Solver": ["Metode numerik", "求解方法"],
+  "Scaled multistart LM, 250 iterations per start": [
+    "LM berskala dengan beberapa titik awal, 250 iterasi per titik",
+    "尺度化多起點 LM，每個起點最多 250 次迭代"
+  ],
+  "Weight": ["Pembobotan", "權重"],
+  "Warning": ["Peringatan", "警告"],
+  "Outside range": ["Di luar rentang", "超出範圍"],
+  "Observed": ["Pengamatan", "觀測值"],
+  "Predicted": ["Prediksi", "預測值"],
+  "Fitted": ["Hasil fitting", "擬合值"],
+  "Residual": ["Residual", "殘差"],
+  "Mean": ["Rerata", "平均值"],
+  "Mean ± SD": ["Rerata ± SD", "平均值 ± 標準差"],
+  "Q plateau": ["Q asimtot", "Q 平臺值"],
+  "k rate": ["k laju", "k 速率常數"],
+  "f fast share": ["f fraksi cepat", "f 快速分率"],
+  "s slow rate": ["s laju lambat", "s 慢速率"],
+  "b rate gap": ["b selisih laju", "b 速率差"],
+  "α initial rate": ["α laju awal", "α 初始速率"],
+  "β curvature": ["β kelengkungan", "β 曲率"],
+  "K slope": ["K kemiringan", "K 斜率"],
+  "I intercept": ["I intersep", "I 截距"],
+  "Q saturation": ["Q kapasitas jenuh", "Q 飽和容量"],
+  "K affinity": ["K afinitas", "K 親和常數"],
+  "K scale": ["K faktor skala", "K 尺度係數"],
+  "m exponent": ["m eksponen", "m 指數"],
+  "B slope": ["B kemiringan", "B 斜率"],
+  "A affinity": ["A afinitas", "A 親和常數"],
+  "a scale": ["a faktor skala", "a 尺度係數"],
+  "g exponent": ["g eksponen", "g 指數"],
+  "Require positive C0, volume and mass, and nonnegative Ct or Ce": [
+    "C0, volume, dan massa harus positif. Ct atau Ce tidak boleh negatif.",
+    "C0、體積與質量須為正值，Ct 或 Ce 不得為負值。"
+  ],
+  "No data": ["Tidak ada data", "無資料"],
+  "Invalid fitting interval": ["Rentang fitting tidak valid", "擬合範圍無效"],
+  "Need positive x and uptake": [
+    "Perlu nilai x dan kapasitas adsorpsi positif",
+    "需有正的 x 值與吸附量"
+  ],
+  "Insufficient data": ["Data tidak cukup", "資料不足"],
+  "No eligible data or negative x": [
+    "Tidak ada data yang memenuhi syarat atau x negatif",
+    "無適用資料或 x 為負值"
+  ],
+  "Temkin requires positive Ce": [
+    "Temkin memerlukan Ce positif",
+    "Temkin 模型要求 Ce 為正值"
+  ],
+  "Insufficient observations or distinct x values": [
+    "Jumlah pengamatan atau nilai x yang berbeda tidak cukup",
+    "觀測值或相異的 x 值數量不足"
+  ],
+  "Positive SD required": ["SD harus positif", "SD 須為正值"],
+  "No convergence. Review range, starting values and bounds.": [
+    "Fitting tidak konvergen. Periksa rentang, nilai awal, dan batas.",
+    "擬合未收斂。請檢查範圍、初始值與界限。"
+  ],
+  "At a bound": ["Parameter mencapai batas", "參數達到界限"],
+  "Poor parameter identifiability": [
+    "Parameter sulit diidentifikasi",
+    "參數可識別性低"
+  ],
+  "Few observations per parameter": [
+    "Sedikit pengamatan per parameter",
+    "每個參數的觀測值偏少"
+  ],
+  "Check physical limits": ["Periksa batas fisik", "請檢查物理限制"],
+  "SD weighting, raw errors reported": [
+    "Bobot berdasarkan SD, galat dilaporkan tanpa bobot",
+    "依 SD 加權，列出未加權誤差"
+  ],
+  "Uncertain parameters, interval crosses bounds": [
+    "Parameter tidak pasti, interval melewati batas",
+    "參數不確定，區間超出界限"
+  ],
+  "Supply independent Q above all observed q": [
+    "Masukkan Q terpisah yang melebihi seluruh q teramati",
+    "請輸入另行取得且高於所有觀測 q 值的 Q"
+  ],
+  "Linear PSO requires positive t and q": [
+    "PSO linear memerlukan t dan q positif",
+    "線性 PSO 要求 t 與 q 為正值"
+  ],
+  "Nonphysical linear estimate": [
+    "Estimasi linear tidak memenuhi batas fisik",
+    "線性估計不符合物理條件"
+  ],
+  "Transformed fit, descriptive errors only": [
+    "Fitting data transformasi, hanya galat deskriptif",
+    "使用轉換資料擬合，僅提供描述性誤差"
+  ],
+  "Use a header and 1 to 1000 complete rows with equal column counts (64 columns maximum).": [
+    "Gunakan baris judul dan 1 sampai 1000 baris lengkap dengan jumlah kolom sama (maksimal 64 kolom).",
+    "請提供欄名與 1 至 1000 筆完整資料，每列欄數須相同（最多 64 欄）。"
+  ],
+  "Maximum file size is 2 MB.": [
+    "Ukuran berkas maksimal 2 MB.",
+    "檔案大小上限為 2 MB。"
+  ],
+  "Use plain numbers and text only.": [
+    "Gunakan angka dan teks biasa saja.",
+    "請僅使用數字與純文字。"
+  ],
+  "No plot data": ["Tidak ada data grafik", "無繪圖資料"],
+  "Log axes require strictly positive values including error bars.": [
+    "Sumbu logaritmik memerlukan nilai positif, termasuk batas galat.",
+    "對數軸上的數值皆須大於零，包括誤差棒的端點。"
+  ],
+  "Maximum must exceed minimum": [
+    "Maksimum harus lebih besar dari minimum",
+    "上限須大於下限"
+  ],
+  "Map columns first": ["Petakan kolom terlebih dahulu", "請先對應欄位"],
+  "Use each mapped column once": [
+    "Gunakan setiap kolom hanya sekali",
+    "每個欄位只能對應一次"
+  ],
+  "Negative time": ["Waktu tidak boleh negatif", "時間不得為負值"],
+  "SD must be positive": ["SD harus positif", "SD 須為正值"],
+  "Apply edited data before fitting.": [
+    "Terapkan perubahan data sebelum fitting.",
+    "請先套用編輯後的資料再進行擬合。"
+  ],
+  "No measurements in this range. Review the limits and exclusions.": [
+    "Tidak ada pengukuran dalam rentang ini. Periksa batas dan pengecualian.",
+    "此範圍內無量測值。請檢查界限與排除項目。"
+  ],
+  "Linear fits use unweighted transformed data.": [
+    "Fitting linear memakai data transformasi tanpa bobot.",
+    "線性擬合使用未加權的轉換資料。"
+  ],
+  "Select at least one model": [
+    "Pilih minimal satu model",
+    "請至少選擇一個模型"
+  ],
+  "Negative uptake retained. Check mass balance.": [
+    "Kapasitas negatif dipertahankan. Periksa neraca massa.",
+    "已保留負吸附量。請檢查質量平衡。"
+  ],
+  "Duplicate measurements retained. Verify replicates.": [
+    "Pengukuran duplikat dipertahankan. Periksa replikasi.",
+    "已保留相同的量測值。請確認重複量測資料。"
+  ],
+  "Mixed C0 values. Check whether pooling is justified.": [
+    "Nilai C0 berbeda. Periksa kelayakan penggabungan data.",
+    "C0 值不一致。請確認是否適合合併分析。"
+  ],
+  "Linear mode supports PFO and PSO only": [
+    "Mode linear hanya mendukung PFO dan PSO",
+    "線性模式僅支援 PFO 與 PSO"
+  ],
+  "Row": ["Baris", "列"],
+  "Reason row": ["Alasan baris", "排除原因，列"],
+  "Give a reason for excluding row": [
+    "Berikan alasan pengecualian baris",
+    "請說明排除此列的原因，列"
+  ],
+  "Invalid guess or bounds for": [
+    "Nilai awal atau batas tidak valid untuk",
+    "初始值或界限無效，參數為"
+  ],
+  "missing or invalid": ["kosong atau tidak valid", "缺漏或無效"],
+  "outside numeric range": ["di luar rentang angka", "超出數值範圍"],
+  "Linear OLS, PFO input Q": [
+    "OLS linear, masukan Q PFO",
+    "線性最小平方法，PFO 輸入 Q"
+  ],
+  "Derivative": ["Turunan", "導數"],
+  "PFO linear": ["PFO linear", "線性 PFO"],
+  "PSO linear": ["PSO linear", "線性 PSO"],
+  "versus": ["terhadap", "對"],
+  "N/A": ["Tidak tersedia", "不適用"]
+}

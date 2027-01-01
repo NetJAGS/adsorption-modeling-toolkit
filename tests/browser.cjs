@@ -172,7 +172,140 @@ async function exercise(lang) {
   click("kin");
   click("example");
   if (lang) click("theme");
-  return "passed";
+  function language(code) {
+    get("language").value = code;
+    get("language").dispatchEvent(new Event("change"));
+  }
+  assert(
+    document.documentElement.lang === "en" && get("language").value === "en",
+    "English default",
+  );
+  for (const [code, title, axis, run, invalid, dose, eq, missing] of [
+    [
+      "id",
+      "Kinetika adsorpsi",
+      "Waktu (h)",
+      "Jalankan analisis",
+      "Rentang fitting tidak valid",
+      "Dosis",
+      "Isoterm kesetimbangan",
+      "Baris 2",
+    ],
+    [
+      "zh-Hant",
+      "吸附動力學",
+      "時間 (h)",
+      "執行分析",
+      "擬合範圍無效",
+      "劑量",
+      "平衡吸附等溫線",
+      "列 2",
+    ],
+    [
+      "en",
+      "Adsorption kinetics",
+      "Time (h)",
+      "Run analysis",
+      "Invalid fitting interval",
+      "Dose",
+      "Equilibrium isotherms",
+      "Row 2",
+    ],
+  ]) {
+    const raw = get("raw").value;
+    click("csv");
+    const baseline = await blob.text();
+    language(code);
+    assert(
+      document.documentElement.lang === code &&
+        get("heading").textContent === title &&
+        get("fit").textContent === run,
+      code + " labels",
+    );
+    assert(
+      get("chart").textContent.includes(axis) && get("raw").value === raw,
+      code + " axis or data",
+    );
+    assert(
+      document.documentElement.scrollWidth <= innerWidth &&
+        get("chart").scrollWidth <= get("chart").clientWidth,
+      code + " width",
+    );
+    click("svg");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert((await blob.text()).includes(axis), code + " SVG");
+    click("fit");
+    click("csv");
+    assert((await blob.text()) === baseline, code + " numerical CSV");
+    fill("hi", "-1");
+    click("fit");
+    assert(
+      get("error").textContent === invalid && get("xlsx").disabled,
+      code + " invalid range",
+    );
+    language("en");
+    assert(
+      get("error").textContent === "Invalid fitting interval" &&
+        get("csv").disabled,
+      "translate existing error",
+    );
+    language(code);
+    fill("hi", 48);
+    click("e3");
+    fill("why3", "Warning");
+    click("fit");
+    language("id");
+    language(code);
+    assert(
+      get("summary").textContent.includes("Warning") &&
+        get("e3").checked &&
+        get("why3").value === "Warning" &&
+        !get("csv").disabled,
+      code + " reason",
+    );
+    fill("raw", "Sample,Time,C0,Ct,Volume,Mass\nTime,1,30,,100,100");
+    click("map");
+    click("apply");
+    assert(get("error").textContent.includes(missing), code + " missing");
+    fill(
+      "raw",
+      "Sample,Time,C0,Ct,Volume,Mass\nTime,0,30,30,100,100\nDose,1,30,28,100,100\nMass,2,30,27,100,100\nWarning,4,30,26,100,100",
+    );
+    click("map");
+    click("apply");
+    click("fit");
+    assert(
+      get("points").textContent.includes("Dose") && !get("csv").disabled,
+      code + " imported labels",
+    );
+    fill("a0", "Time");
+    language("zh-Hant");
+    language(code);
+    assert(
+      get("chart").textContent.includes("Time") && get("a0").value === "Time",
+      code + " custom title",
+    );
+    fill("sheet", "Processed");
+    click("csv");
+    assert((await blob.text()).includes("Warning"), code + " sample name");
+    click("example");
+    click("iso");
+    assert(
+      get("heading").textContent === eq &&
+        get("comparison").textContent.includes("Langmuir"),
+      code + " isotherm",
+    );
+    click("calc");
+    fill("c", 30);
+    assert(
+      get("answer").textContent.includes("12 mg/g") &&
+        get("answer").textContent.includes(dose),
+      code + " calculator",
+    );
+    click("kin");
+    click("example");
+  }
+  return "en, id, zh-Hant passed";
 }
 async function main() {
   const profile = fs.mkdtempSync(
@@ -257,21 +390,36 @@ async function main() {
             [1280, 375].includes(width) &&
             url.startsWith("http")
           ) {
-            const size = (await send("Page.getLayoutMetrics")).cssContentSize;
-            const shot = await send("Page.captureScreenshot", {
-              captureBeyondViewport: true,
-              clip: {
-                x: 0,
-                y: 0,
-                width,
-                height: Math.min(width === 375 ? 1880 : 1320, size.height),
-                scale: 1,
-              },
-            });
-            fs.writeFileSync(
-              path.join(root, "docs/preview-" + width + ".png"),
-              Buffer.from(shot.data, "base64"),
-            );
+            for (const code of ["en", width === 375 ? "zh-Hant" : "id"]) {
+              await send("Runtime.evaluate", {
+                expression:
+                  "document.getElementById('language').value='" +
+                  code +
+                  "';document.getElementById('language').dispatchEvent(new Event('change'))",
+              });
+              await delay(100);
+              const size = (await send("Page.getLayoutMetrics")).cssContentSize;
+              const shot = await send("Page.captureScreenshot", {
+                captureBeyondViewport: true,
+                clip: {
+                  x: 0,
+                  y: 0,
+                  width,
+                  height: Math.min(width === 375 ? 1880 : 1320, size.height),
+                  scale: 1,
+                },
+              });
+              fs.writeFileSync(
+                path.join(
+                  root,
+                  "docs/preview-" +
+                    width +
+                    (code === "en" ? "" : "-" + code) +
+                    ".png",
+                ),
+                Buffer.from(shot.data, "base64"),
+              );
+            }
           }
         }
     }

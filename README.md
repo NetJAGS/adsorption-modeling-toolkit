@@ -6,7 +6,13 @@ Analyze batch adsorption measurements, fit kinetic and equilibrium models, and e
 
 ![Kinetic fitting with 48 hours of synthetic observations and a 144 hour display](docs/preview-1280.png)
 
-[Mobile view](docs/preview-375.png) | [Scientific methodology and references](docs/methodology.md) | [Validation record](docs/validation.md)
+[Mobile view](docs/preview-375.png) | [Bahasa Indonesia](docs/preview-1280-id.png) | [繁體中文](docs/preview-375-zh-Hant.png) | [Scientific methodology and references](docs/methodology.md) | [Validation record](docs/validation.md)
+
+## Interface language
+
+Choose English, Bahasa Indonesia or 繁體中文 (Traditional Chinese) in the header. Each new session starts in English. Switching languages preserves the current measurements, exclusions, fitted results and custom axis titles. Standard figure labels follow the selected language in SVG and PNG exports.
+
+Use a decimal point for numeric inputs in every language. The methodology, template headers, CSV and Excel schemas and generated report text remain in English for reproducibility. Map other column names manually. Sample names and user notes retain their original text.
 
 ## Run an analysis
 
@@ -38,8 +44,8 @@ The browser test defaults to Microsoft Edge on Windows. Elsewhere set BROWSER_EX
 
 ## Scope
 
-Use one compatible experimental system per import. Inputs are concentration based. Files must be at most 2 MB with up to 1000 data rows and 64 columns. Use plain values in the first worksheet. The English interface supports light and dark themes. Figures adapt to narrow screens. Wide tables scroll horizontally. Exclusions and custom parameter settings are retained per dose until data are reapplied or replaced.
+Use one compatible experimental system per import. Inputs are concentration based. Files must be at most 2 MB with up to 1000 data rows and 64 columns. Use plain values in the first worksheet. The interface supports light and dark themes. Figures adapt to narrow screens. Wide tables scroll horizontally. Exclusions and custom parameter settings are retained per dose until data are reapplied or replaced.
 
-Priorities for further work include broader numerical benchmarks for correlated and weakly identifiable data, localized terminology in Indonesian and Traditional Chinese, early-time insets and uncertainty methods for correlated observations.
+Priorities for further work include broader numerical benchmarks for correlated and weakly identifiable data, early-time insets and uncertainty methods for correlated observations.
 
 [MIT license](LICENSE) · [Bundled dependency notices](THIRD_PARTY.txt)

@@ -58,7 +58,7 @@ footer,
 p {
   color: var(--muted);
 }
-#theme,
+#language,
 #example,
 nav a {
   margin-left: auto;
@@ -328,4 +328,30 @@ summary {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+@media (max-width: 540px) {
+  header > div {
+    gap: 6px;
+  }
+  header strong {
+    flex-basis: 100%;
+    font-size: 19px;
+  }
+  #language {
+    margin-left: 0;
+    flex: 1;
+  }
+  #theme {
+    font-size: 13px;
+  }
+}
+#models {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+#cards > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#sheet {
+  max-width: 100%;
 }

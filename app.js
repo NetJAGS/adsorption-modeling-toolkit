@@ -12,6 +12,7 @@ import {
   check,
 } from "./core.js";
 import { csv, parse, load, workbook, sample } from "./data.ts";
+import { t, translate, setLanguage } from "./locale.js";
 import { draw, imageFile } from "./plot.js";
 const $ = (id) => document.getElementById(id),
   val = (id) => $(id).value,
@@ -63,10 +64,13 @@ function guard(fn) {
   return async () => {
     try {
       $("error").textContent = "";
-      await fn();
+      const result = fn();
+      if (result instanceof Promise) await result;
     } catch (e) {
       $("error").textContent = e.message;
       $("error").scrollIntoView({ block: "nearest" });
+    } finally {
+      translate();
     }
   };
 }
@@ -127,7 +131,19 @@ function compute() {
     $("q").disabled = ["Capacity", "Mass from dose"].includes(target);
     $("d").disabled = target !== "Mass from dose";
     const get = (id, k) =>
-      $(id).disabled ? null : num(val(id), id) * (k ? factor(k) : 1);
+      $(id).disabled
+        ? null
+        : num(
+            val(id),
+            {
+              c: "C0",
+              r: "Ct or Ce",
+              v: "Volume",
+              m: "Mass",
+              q: "Capacity",
+              d: "Dose",
+            }[id],
+          ) * (k ? factor(k) : 1);
     const b = solveBatch(
       target,
       get("c", "C"),
@@ -143,9 +159,13 @@ function compute() {
       fmt(b.q / factor("q")) +
       " " +
       val("bq") +
-      " · Dose " +
+      " · " +
+      t("Dose") +
+      " " +
       fmt(b.d) +
-      " g/L · Removal " +
+      " g/L · " +
+      t("Removal") +
+      " " +
       fmt(b.removal) +
       "% · C0 " +
       fmt(b.c) +
@@ -157,9 +177,9 @@ function compute() {
       " L · " +
       fmt(b.m) +
       " g" +
-      (b.q < 0 ? " · Check concentration increase" : "");
+      (b.q < 0 ? " · " + t("Check concentration increase") : "");
   } catch (e) {
-    $("answer").textContent = e.message;
+    $("answer").textContent = t(e.message);
   }
 }
 $("fields").oninput = compute;
@@ -546,7 +566,7 @@ function analyze() {
   const record = [
     ["Setting", "Value"],
     ["Dataset", synthetic ? "Synthetic example" : "Local data"],
-    ["Study", $("heading").textContent],
+    ["Study", iso ? "Equilibrium isotherms" : "Adsorption kinetics"],
     ["Dose g/L", +val("dose")],
     ["Requested h", range ? val("lo") + " to " + val("hi") : "All"],
     ["Observed fit " + xname(), lo + " to " + hi],
@@ -634,6 +654,11 @@ function analyze() {
     table(comparison) +
     notes.map((s) => '<p class="warning">' + esc(s) + "</p>").join("");
   $("summary").innerHTML = table(record);
+  for (const row of $("summary").querySelectorAll("tr")) {
+    const key = row.cells[0].textContent;
+    if (key.startsWith("Row ") && Object.hasOwn(reasons, key.slice(4)))
+      row.cells[1].setAttribute("data-verbatim", "");
+  }
   $("stats").innerHTML = table(rep);
   $("results").innerHTML =
     fits.map((f) => "<p>" + f.name + " · " + f.M.eq + "</p>").join("") +
@@ -660,6 +685,7 @@ function render() {
     $("svg").disabled = $("png").disabled = false;
   } catch (e) {
     $("graphError").textContent = e.message;
+    translate($("figure"));
   }
 }
 $("workspace").oninput = (e) => {
@@ -686,6 +712,9 @@ $("workspace").oninput = (e) => {
   if (t.id === "all") $("lo").disabled = $("hi").disabled = on("all");
   if (t.closest("#points") && t.type === "checkbox")
     $("why" + t.id.slice(1)).hidden = !t.checked;
+  translate($("source").parentElement);
+  if (t.id === "dose" || t.id === "lin" || t.id === "PFO")
+    translate(document.querySelector("aside"));
 };
 $("map").onclick = guard(mapping);
 $("apply").onclick = guard(apply);
@@ -710,7 +739,7 @@ $("fit").onclick = guard(analyze);
 $("example").onclick = guard(() => {
   if (
     synthetic ||
-    confirm("Replace the current data with a synthetic example?")
+    confirm(t("Replace the current data with a synthetic example?"))
   )
     setup(iso);
 });
@@ -723,7 +752,7 @@ for (const id of ["kin", "iso"])
       $("calc").classList.remove("active");
     } else if (
       synthetic ||
-      confirm("Replace the current data with a synthetic example?")
+      confirm(t("Replace the current data with a synthetic example?"))
     )
       setup(id === "iso");
   });
@@ -737,6 +766,12 @@ $("theme").onclick = () => {
   $("theme").textContent = document.body.classList.toggle("dark")
     ? "Light theme"
     : "Dark theme";
+  translate(document.querySelector("header"));
+  render();
+};
+$("language").onchange = () => {
+  setLanguage(val("language"));
+  compute();
   render();
 };
 $("csv").onclick = guard(() =>

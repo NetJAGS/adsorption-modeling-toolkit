@@ -43,3 +43,7 @@ Two stress tests exposed solver defects. A common SD multiplier of 1e16 previous
 The browser checks include dose switching, exclusion records in CSV, linear controls, empty time windows, log domains, axis resets, SVG content, PNG aspect ratio and a full 144 h chart at each width. See the [desktop](preview-1280.png) and [mobile](preview-375.png) captures. Wide tables still scroll horizontally.
 
 These benchmarks cover selected synthetic conditions. They do not verify real experiments, global optimality, interval coverage or agreement with a commercial package. Physical mobile devices, Firefox, Safari and public deployment were outside this run.
+
+## Language switching
+
+The Edge harness tests English, Indonesian and Traditional Chinese in each of the eight browser configurations above. It checks the default language, accessible document language, selected interface labels, kinetic and equilibrium views, batch results, localized SVG axes, missing input, invalid intervals and preservation of an exclusion reason that matches a dictionary entry. The synthetic model comparison CSV must be identical after refitting in each language. Language switching does not trigger a new fit or enable exports for invalid inputs. These tests sample interface text and do not constitute an independent linguistic review.
