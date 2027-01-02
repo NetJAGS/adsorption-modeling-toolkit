@@ -1,5 +1,7 @@
 # AdsorbLab
 
+[![Live Demo for AdsorbLab](docs/live-demo.svg)](https://netjags.github.io/adsorption-modeling-toolkit/)
+
 Environmental lab tools · Joy Anjora Ginting · [NetJAGS](https://github.com/NetJAGS)
 
 Analyze batch adsorption measurements, fit kinetic and equilibrium models, and export figures and calculation records. The application runs locally in a modern browser. No account, server or data upload is required.
@@ -42,7 +44,7 @@ The browser test defaults to Microsoft Edge on Windows. Elsewhere set BROWSER_EX
 - core.js contains model definitions, mass balance, statistics and the bounded optimizer.
 - data.ts handles tabular input, synthetic examples and workbook export.
 - app.js and plot.js manage the dashboard and SVG rendering. Build again after changing source files. Commit the regenerated bundle.js.
-- The manual Pages workflow uses relative paths. Deployment requires separate approval and configuration. No public demo is currently available.
+- The live demo runs on GitHub Pages. The manual deployment workflow builds and tests the application before publishing the static files.
 
 ## Scope
 
