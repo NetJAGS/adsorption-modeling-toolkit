@@ -1,8 +1,10 @@
 # AdsorbLab
 
+For students and researchers comparing adsorption models, the fitting interval is part of the result. Select a time window and inspect the observations outside it before interpreting a fit.
+
 Fit six adsorption kinetic models and six equilibrium isotherms. Compare residuals and export figures, model parameters and data. Calculations run in your browser without an account or data upload.
 
-[![Live Demo for AdsorbLab](docs/live-demo.svg)](https://netjags.github.io/adsorption-modeling-toolkit/)
+[![Live Demo for AdsorbLab](docs/live-demo.svg)](https://netjags.github.io/adsorption-modeling-toolkit/) · [Source code](https://github.com/NetJAGS/adsorption-modeling-toolkit) · [Verification](#verification)
 
 ![Kinetic fitting with 48 hours of synthetic observations and a 144 hour display](docs/preview-1280.png)
 
@@ -34,6 +36,10 @@ Use the [scientific methodology](docs/methodology.md) to review the mass balance
 
 Import trusted CSV or XLSX files or paste a table. Save the analysis as CSV or an Excel workbook and export figures as SVG or PNG. Review the [security notes](SECURITY.md) before opening workbooks.
 
+## Synthetic check
+
+Use the synthetic kinetics example at 1 g/L. Select 0 to 48 h and keep the 144 h display. Check that 26 of 34 observations enter the fit. Inspect the residuals and the extrapolated segment separately. Compare errors only on the same observations. See the [numerical checks](docs/validation.md) for reference cases and limitations.
+
 ## Verification
 
 The application uses JavaScript, TypeScript, HTML, CSS and SVG. The build uses esbuild. The numerical tests include independent Python and NumPy reference cases.
@@ -61,6 +67,12 @@ The browser test defaults to Microsoft Edge on Windows. Elsewhere set BROWSER_EX
 Use one compatible experimental system per import. Inputs are concentration based. Files must be at most 2 MB with up to 1000 data rows and 64 columns. Use plain values in the first worksheet. The interface supports light and dark themes. Figures adapt to narrow screens. Wide tables scroll horizontally. Exclusions and custom parameter settings are retained per dose until data are reapplied or replaced.
 
 Priorities for further work include broader numerical benchmarks for correlated and weakly identifiable data, early-time insets and uncertainty methods for correlated observations.
+
+## Reproduce and cite
+
+Record the Git commit, units, input values and calculation settings alongside your results. See [citation metadata](CITATION.cff) for the software author and repository.
+
+For calculation issues, include a minimal synthetic input, expected result with units, actual output and browser version. For a proposed fix, include a regression test. Never post private measurements or credentials.
 
 [MIT license](LICENSE) · [Bundled dependency notices](THIRD_PARTY.txt)
 

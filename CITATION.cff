@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite this software and identify the exact commit used."
+type: software
+title: "AdsorbLab"
+authors:
+  - family-names: Ginting
+    given-names: Joy Anjora
+    orcid: "https://orcid.org/0009-0007-8264-1619"
+repository-code: "https://github.com/NetJAGS/adsorption-modeling-toolkit"
+url: "https://netjags.github.io/adsorption-modeling-toolkit/"
+license: MIT
