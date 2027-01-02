@@ -1,14 +1,12 @@
 # AdsorbLab
 
+Fit six adsorption kinetic models and six equilibrium isotherms. Compare residuals and export figures, model parameters and data. Calculations run in your browser without an account or data upload.
+
 [![Live Demo for AdsorbLab](docs/live-demo.svg)](https://netjags.github.io/adsorption-modeling-toolkit/)
-
-Environmental lab tools · Joy Anjora Ginting · [NetJAGS](https://github.com/NetJAGS)
-
-Analyze batch adsorption measurements, fit kinetic and equilibrium models, and export figures and calculation records. The application runs locally in a modern browser. No account, server or data upload is required.
 
 ![Kinetic fitting with 48 hours of synthetic observations and a 144 hour display](docs/preview-1280.png)
 
-[Mobile view](docs/preview-375.png) | [Bahasa Indonesia](docs/preview-1280-id.png) | [繁體中文](docs/preview-375-zh-Hant.png) | [Scientific methodology and references](docs/methodology.md) | [Validation record](docs/validation.md)
+[Mobile view](docs/preview-375.png) | [Bahasa Indonesia](docs/preview-1280-id.png) | [繁體中文](docs/preview-375-zh-Hant.png)
 
 ## Interface language
 
@@ -16,7 +14,7 @@ Choose English, Bahasa Indonesia or 繁體中文 (Traditional Chinese) in the he
 
 Use a decimal point for numeric inputs in every language. The methodology, template headers, CSV and Excel schemas and generated report text remain in English for reproducibility. Map other column names manually. Sample names and user notes retain their original text.
 
-## Run an analysis
+## Quick start
 
 1. Open index.html directly from the downloaded repository. The included bundle contains the runtime dependencies.
 2. Explore the [synthetic kinetics](samples/synthetic-kinetics.csv) or [synthetic equilibrium](samples/synthetic-isotherm.csv) example. In Kinetics, 26 of 34 measurements at 1 g/L fall within 0 to 48 h. Hollow symbols mark omitted observations. Dashed curves extend outside the fitted span.
@@ -28,7 +26,19 @@ The calculator also solves the batch balance for concentration, volume or mass. 
 
 Equivalent doses that differ only by floating-point roundoff appear together. The processed data retain the calculated dose for each row. For constant responses or differences within numerical roundoff, R² and adjusted R² appear as unavailable and their spreadsheet cells are empty. Use the residuals and absolute errors to inspect the fit.
 
-## Development
+## Method
+
+Use the [scientific methodology](docs/methodology.md) to review the mass balance, parameter units, assumptions and statistical criteria. Model fit alone cannot establish an adsorption mechanism or confirm equilibrium. The [validation record](docs/validation.md) covers synthetic benchmarks. Routine laboratory use requires separate validation.
+
+## Data and export
+
+Import trusted CSV or XLSX files or paste a table. Save the analysis as CSV or an Excel workbook and export figures as SVG or PNG. Review the [security notes](SECURITY.md) before opening workbooks.
+
+## Verification
+
+The application uses JavaScript, TypeScript, HTML, CSS and SVG. The build uses esbuild. The numerical tests include independent Python and NumPy reference cases.
+
+[Automated tests](tests/core.test.js) cover model fitting, dose grouping and statistical edge cases.
 
 Use Node.js 26 with npm. In Windows PowerShell use npm.cmd if script execution is restricted.
 
@@ -53,3 +63,5 @@ Use one compatible experimental system per import. Inputs are concentration base
 Priorities for further work include broader numerical benchmarks for correlated and weakly identifiable data, early-time insets and uncertainty methods for correlated observations.
 
 [MIT license](LICENSE) · [Bundled dependency notices](THIRD_PARTY.txt)
+
+[Joy Anjora Ginting](https://github.com/NetJAGS) · [Portfolio](https://netjags.github.io/) · Environmental lab tools
