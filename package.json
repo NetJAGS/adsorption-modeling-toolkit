@@ -1,6 +1,6 @@
 {
   "name": "adsorption-modeling-toolkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Browser-based batch adsorption calculations, kinetic and isotherm fitting, and scientific visualization.",
   "scripts": {
     "test": "node --test tests/core.test.js",
